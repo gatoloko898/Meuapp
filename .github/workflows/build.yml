@@ -1,4 +1,5 @@
-name: Build APK
+name: Build Android APK
+
 on:
   workflow_dispatch:
   push:
@@ -8,15 +9,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Build with Buildozer
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build APK with Docker Action
         uses: ArtemSBulgakov/buildozer-action@v1
         id: buildozer
         with:
           command: buildozer android debug
           buildozer_version: stable
-      - name: Upload artifacts
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: package
-          path: ${{ steps.buildozer.outputs.filename }}
+          name: meuapp-apk
+          path: bin/*.apk
